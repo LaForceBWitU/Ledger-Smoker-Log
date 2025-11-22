@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledger: Smokers Log</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Courier+Prime:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-black: #0a0a0a;
+            --neon-green: #00ff41;
+            --dark-green: #003d1a;
+            --box-green: #1a4d2e;
+            --white: #ffffff;
+            --gray: #888888;
+            --error: #ff3333;
+        }
+
+        body {
+            font-family: 'Courier Prime', monospace;
+            background: var(--bg-black);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 65, 0.03),
+                rgba(0, 255, 65, 0.03) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 2px solid var(--neon-green);
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green), 0 0 40px var(--neon-green);
+            letter-spacing: 4px;
+            animation: flicker 3s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.95; }
+        }
+
+        .header p {
+            font-family: 'Space Mono', monospace;
+            color: var(--gray);
+            margin-top: 10px;
+            font-size: 1rem;
+            letter-spacing: 2px;
+        }
+
+        .service-card {
+            background: linear-gradient(135deg, var(--box-green) 0%, var(--dark-green) 100%);
+            border: 2px solid var(--neon-green);
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--neon-green), transparent, var(--neon-green));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .service-card:hover::before {
+            opacity: 1;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 255, 65, 0.4);
+        }
+
+        .service-card h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-green);
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .price {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            color: var(--white);
+            margin: 20px 0;
+            font-weight: 700;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            padding-left: 25px;
+            position: relative;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .feature-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--neon-green);
+            font-size: 1.2rem;
+        }
+
+        .cta-button {
+            background: var(--neon-green);
+            color: var(--bg-black);
+            border: none;
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .cta-button:hover {
+            background: var(--white);
+            box-shadow: 0 0 30px var(--neon-green);
+            transform: scale(1.05);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        .login-link a {
+            color: var(--neon-green);
+            text-decoration: none;
+            font-size: 1.1rem;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .login-link a:hover {
+            border-bottom-color: var(--neon-green);
+        }
+
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, var(--box-green) 0%, var(--dark-green) 100%);
+            border: 2px solid var(--neon-green);
+            padding: 40px;
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--neon-green);
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-black);
+            border: 2px solid var(--dark-green);
+            color: var(--white);
+            font-family: 'Courier Prime', monospace;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .dashboard-nav {
+            display: flex;
+            justify-content: space-around;
+            background: var(--box-green);
+            border: 2px solid var(--neon-green);
+            padding: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-item {
+            background: transparent;
+            color: var(--white);
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            color: var(--neon-green);
+        }
+
+        .nav-item.active {
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--neon-green);
+        }
+
+        .calendar-container {
+            background: var(--box-green);
+            border: 2px solid var(--neon-green);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-green);
+            font-size: 1.8rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            background: var(--bg-black);
+            border: 1px solid var(--dark-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .calendar-day:hover {
+            border-color: var(--neon-green);
+            background: var(--dark-green);
+        }
+
+        .calendar-day.has-entry {
+            background: var(--dark-green);
+            border-color: var(--neon-green);
+        }
+
+        .currency-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--box-green);
+            border: 2px solid var(--neon-green);
+            padding: 15px 25px;
+            z-index: 1000;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .currency-display .label {
+            font-family: 'Space Mono', monospace;
+            color: var(--gray);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .currency-display .amount {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-green);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .daily-checkin {
+            background: var(--box-green);
+            border: 2px solid var(--neon-green);
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .daily-checkin h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-green);
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .log-entry {
+            background: var(--bg-black);
+            border: 2px solid var(--dark-green);
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+        }
+
+        .log-entry:hover {
+            border-color: var(--neon-green);
+        }
+
+        .leaderboard {
+            background: var(--box-green);
+            border: 2px solid var(--neon-green);
+            padding: 30px;
+        }
+
+        .leaderboard h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-green);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .leaderboard-entry {
+            background: var(--bg-black);
+            border: 1px solid var(--dark-green);
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .leaderboard-entry.rank-1 {
+            border-color: gold;
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .leaderboard-entry.rank-2 {
+            border-color: silver;
+            background: rgba(192, 192, 192, 0.1);
+        }
+
+        .leaderboard-entry.rank-3 {
+            border-color: #cd7f32;
+            background: rgba(205, 127, 50, 0.1);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .service-card {
+                padding: 25px;
+            }
+
+            .currency-display {
+                position: static;
+                margin-bottom: 20px;
+            }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: var(--bg-black);
+            color: var(--white);
+            border: 2px solid var(--dark-green);
+            padding: 10px 20px;
+            font-family: 'Space Mono', monospace;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: var(--dark-green);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .tab:hover {
+            border-color: var(--neon-green);
+        }
+
+        .streak-display {
+            background: var(--bg-black);
+            border: 2px solid var(--neon-green);
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .streak-display .streak-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: var(--neon-green);
+            font-weight: 700;
+        }
+
+        .streak-display .streak-label {
+            font-family: 'Space Mono', monospace;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logout-button {
+            background: var(--error);
+            color: var(--white);
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-button:hover {
+            background: #cc0000;
+            box-shadow: 0 0 20px var(--error);
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        const state = {
+            currentPage: 'landing',
+            selectedService: null,
+            currentUser: null,
+            dashboardView: 'calendar'
+        };
+
+        function getLocalData(key, defaultValue) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        }
+
+        function saveLocalData(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        function init() {
+            const savedUser = getLocalData('currentUser', null);
+            if (savedUser) {
+                state.currentUser = savedUser;
+                state.currentPage = 'dashboard';
+            }
+            render();
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (state.currentPage === 'landing') {
+                app.innerHTML = renderLandingPage();
+            } else if (state.currentPage === 'login') {
+                app.innerHTML = renderLoginPage();
+            } else if (state.currentPage === 'signup') {
+                app.innerHTML = renderSignupPage();
+            } else if (state.currentPage === 'dashboard') {
+                app.innerHTML = renderDashboard();
+            }
+
+            attachEventListeners();
+        }
+
+        function renderLandingPage() {
+            return `
+                <div class="container">
+                    <div class="header">
+                        <h1>LEDGER</h1>
+                        <p>SMOKERS LOG // TRACK. ANALYZE. OPTIMIZE.</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="service-card" data-service="budtracker">
+                            <h2>BUD-TRACKER</h2>
+                            <div class="price">$19</div>
+                            <p style="color: var(--gray); margin-bottom: 20px; font-size: 0.9rem;">
+                                ONE-TIME PURCHASE // DATA ENTRY & GAMIFICATION
+                            </p>
+                            <ul class="feature-list">
+                                <li>Track your consumption habits: log grams, frequency, and costs</li>
+                                <li>Strain database with personal reviews and ratings</li>
+                                <li>Compete on local and global leaderboards</li>
+                                <li>Smart scheduling with usage notifications</li>
+                                <li>Access exclusive knowledge store content</li>
+                                <li>Instant Terp Tokes to get started</li>
+                            </ul>
+                            <button class="cta-button">Get Started</button>
+                        </div>
+
+                        <div class="service-card" data-service="terpene">
+                            <h2>TERPENE ANALYST</h2>
+                            <div class="price">$29/mo</div>
+                            <p style="color: var(--gray); margin-bottom: 20px; font-size: 0.9rem;">
+                                MONTHLY SUBSCRIPTION // ADVANCED ANALYTICS
+                            </p>
+                            <ul class="feature-list">
+                                <li>Everything in Bud-Tracker, plus:</li>
+                                <li>Proprietary terpene profiling algorithm tailored to your preferences</li>
+                                <li>AI-powered spending analysis to identify waste and optimize purchases</li>
+                                <li>Smart strain recommendations based on your feedback data</li>
+                                <li>Detailed monthly reports with cost-efficiency insights</li>
+                                <li>Increased monthly Terp Tokes allowance</li>
+                            </ul>
+                            <button class="cta-button">Upgrade Now</button>
+                        </div>
+                    </div>
+
+                    <div class="login-link">
+                        <a id="loginLink">Already have an account? Log in</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLoginPage() {
+            return `
+                <div class="container">
+                    <div class="header">
+                        <h1>LEDGER</h1>
+                        <p>LOGIN TO YOUR ACCOUNT</p>
+                    </div>
+
+                    <div class="form-container">
+                        <form id="loginForm">
+                            <div class="form-group">
+                                <label>Username</label>
+                                <input type="text" id="loginUsername" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" id="loginPassword" required>
+                            </div>
+
+                            <div id="loginError" class="error-message hidden"></div>
+
+                            <button type="submit" class="cta-button">Login</button>
+                            <button type="button" class="cta-button" id="backToLanding" style="background: var(--gray); margin-top: 10px;">
+                                Back
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSignupPage() {
+            const serviceName = state.selectedService === 'budtracker' ? 'BUD-TRACKER - $19' : 'TERPENE ANALYST - $29/mo';
+            
+            return `
+                <div class="container">
+                    <div class="header">
+                        <h1>LEDGER</h1>
+                        <p>CREATE YOUR ACCOUNT</p>
+                    </div>
+
+                    <div class="form-container">
+                        <h2 style="color: var(--neon-green); font-family: Orbitron; margin-bottom: 20px; text-align: center;">
+                            ${serviceName}
+                        </h2>
+
+                        <form id="signupForm">
+                            <div class="form-group">
+                                <label>Age *</label>
+                                <input type="number" name="age">
+                                <div class="error-message hidden" id="ageError"></div>
+                            </div>
+
+                            <div class="grid-2">
+                                <div class="form-group">
+                                    <label>First Name *</label>
+                                    <input type="text" name="firstName">
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Last Name *</label>
+                                    <input type="text" name="lastName">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Email *</label>
+                                <input type="email" name="email">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Username *</label>
+                                <input type="text" name="username">
+                                <div class="error-message hidden" id="usernameError"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Password *</label>
+                                <input type="password" name="password">
+                                <div class="error-message hidden" id="passwordError"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Confirm Password *</label>
+                                <input type="password" name="confirmPassword">
+                                <div class="error-message hidden" id="confirmPasswordError"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Where did you hear about us?</label>
+                                <select name="referralSource">
+                                    <option value="">Select an option</option>
+                                    <option value="social">Social Media</option>
+                                    <option value="friend">Friend Referral</option>
+                                    <option value="search">Search Engine</option>
+                                    <option value="dispensary">Dispensary</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>How long have you been smoking?</label>
+                                <input type="text" name="smokingDuration" placeholder="e.g., 2 years, 6 months">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Average daily usage?</label>
+                                <input type="text" name="averageUsage" placeholder="e.g., 1 gram, 3 bowls">
+                            </div>
+
+                            <div class="form-group">
+                                <label>How much do you spend per month on marijuana?</label>
+                                <input type="text" name="monthlySpend" placeholder="e.g., $200">
+                            </div>
+
+                            <div class="grid-2">
+                                <div class="form-group">
+                                    <label>Country *</label>
+                                    <input type="text" name="country">
+                                </div>
+
+                                <div class="form-group">
+                                    <label>State *</label>
+                                    <input type="text" name="state">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>City *</label>
+                                <input type="text" name="city">
+                            </div>
+
+                            <button type="submit" class="cta-button">Create Account & Continue to Payment</button>
+                            <button type="button" class="cta-button" id="backToLanding" style="background: var(--gray); margin-top: 10px;">
+                                Back
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDashboard() {
+            const user = state.currentUser;
+            
+            return `
+                ${renderCurrencyDisplay()}
+                
+                <div class="container">
+                    <div class="header">
+                        <h1>LEDGER</h1>
+                        <p>WELCOME BACK, ${user.username.toUpperCase()}</p>
+                        <button class="logout-button" id="logoutBtn" style="margin-top: 15px;">
+                            Logout
+                        </button>
+                    </div>
+
+                    <div class="dashboard-nav">
+                        <button class="nav-item ${state.dashboardView === 'calendar' ? 'active' : ''}" data-view="calendar">
+                            Calendar
+                        </button>
+                        <button class="nav-item ${state.dashboardView === 'checkin' ? 'active' : ''}" data-view="checkin">
+                            Daily Check-In
+                        </button>
+                        <button class="nav-item ${state.dashboardView === 'log' ? 'active' : ''}" data-view="log">
+                            Smokers Log
+                        </button>
+                        <button class="nav-item ${state.dashboardView === 'stash' ? 'active' : ''}" data-view="stash">
+                            Your Stash
+                        </button>
+                        <button class="nav-item ${state.dashboardView === 'leaderboards' ? 'active' : ''}" data-view="leaderboards">
+                            Leaderboards
+                        </button>
+                    </div>
+
+                    <div id="dashboardContent">
+                        ${renderDashboardView()}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCurrencyDisplay() {
+            const user = state.currentUser;
+            return `
+                <div class="currency-display">
+                    <div class="label">Terp Tokes</div>
+                    <div class="amount">${user.terpTokes.toLocaleString()}</div>
+                    ${user.dailyStreak > 0 ? `
+                        <div style="margin-top: 10px; border-top: 1px solid var(--dark-green); padding-top: 10px;">
+                            <div class="label">Daily Streak</div>
+                            <div class="amount" style="font-size: 1.2rem;">${user.dailyStreak} 🔥</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderDashboardView() {
+            switch(state.dashboardView) {
+                case 'calendar': return renderCalendarView();
+                case 'checkin': return renderDailyCheckIn();
+                case 'log': return renderSmokersLog();
+                case 'stash': return renderYourStash();
+                case 'leaderboards': return renderLeaderboards();
+                default: return renderCalendarView();
+            }
+        }
+
+        function renderCalendarView() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDayOfWeek = firstDay.getDay();
+            
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'];
+
+            let calendarHTML = `<div class="calendar-container"><div class="calendar-header"><h2>${monthNames[month]} ${year}</h2></div><div class="calendar-grid">`;
+            
+            ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].forEach(day => {
+                calendarHTML += `<div style="text-align: center; color: var(--neon-green); font-weight: bold; padding: 10px;">${day}</div>`;
+            });
+            
+            for (let i = 0; i < startingDayOfWeek; i++) {
+                calendarHTML += '<div></div>';
+            }
+            
+            for (let i = 1; i <= daysInMonth; i++) {
+                calendarHTML += `<div class="calendar-day">${i}</div>`;
+            }
+            
+            calendarHTML += `</div><div style="margin-top: 20px; padding: 15px; background: var(--bg-black); border: 1px solid var(--dark-green);"><p style="color: var(--gray); font-size: 0.9rem;"><span style="color: var(--neon-green)">■</span> Days with logged activity</p></div></div>`;
+            
+            return calendarHTML;
+        }
+
+        function renderDailyCheckIn() {
+            const user = state.currentUser;
+            const lastCheckIn = user.lastCheckIn;
+            let canCheckIn = true;
+
+            if (lastCheckIn) {
+                const hoursSince = (new Date() - new Date(lastCheckIn)) / (1000 * 60 * 60);
+                canCheckIn = hoursSince >= 24;
+            }
+
+            if (!canCheckIn) {
+                return `<div class="daily-checkin"><h2>Daily Check-In</h2><div style="text-align: center; padding: 40px;"><p style="font-size: 1.2rem; color: var(--neon-green);">You've already checked in today!</p><p style="margin-top: 20px; color: var(--gray);">Come back tomorrow to continue your streak.</p></div></div>`;
+            }
+
+            return `<div class="daily-checkin"><h2>Daily Check-In</h2>${user.dailyStreak > 0 ? `<div class="streak-display"><div class="streak-number">${user.dailyStreak}</div><div class="streak-label">Day Streak 🔥</div></div>` : ''}<form id="checkInForm"><div class="form-group"><label>How was your day?</label><textarea name="howWasDay" rows="4" required></textarea></div><div class="form-group"><label>How did you feel physically today?</label><textarea name="physicalFeeling" rows="3" required></textarea></div><div class="form-group"><label>How much did you smoke today?</label><input type="text" name="amountSmoked" placeholder="e.g., 2 grams, 4 bowls" required></div><div class="form-group"><label>What did you do today?</label><textarea name="activities" rows="4" required></textarea></div><button type="submit" class="cta-button">Submit Check-In (+${100 * (user.dailyStreak + 1)} TT)</button></form></div>`;
+        }
+
+        function renderSmokersLog() {
+            const user = state.currentUser;
+            const logs = getLocalData(`smokers_log_${user.username}`, []);
+
+            let logsHTML = logs.map(log => `<div class="log-entry"><div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><strong style="color: var(--neon-green)">${log.strain}</strong><span style="color: var(--gray); font-size: 0.9rem;">${new Date(log.timestamp).toLocaleString()}</span></div><div style="color: var(--white)"><p><strong>Method:</strong> ${log.method} | <strong>Amount:</strong> ${log.amount}</p><p style="margin-top: 10px;">${log.feeling}</p><p style="margin-top: 10px; color: var(--neon-green);">Rating: ${'★'.repeat(parseInt(log.rating))}${'☆'.repeat(10 - parseInt(log.rating))}</p></div></div>`).join('');
+
+            return `<div><div class="calendar-container"><h2 style="font-family: Orbitron; color: var(--neon-green); margin-bottom: 30px;">Smokers Log</h2><form id="smokersLogForm"><div class="form-group"><label>Strain Name</label><input type="text" name="strain" required></div><div class="form-group"><label>Method</label><select name="method" required><option value="">Select method</option><option value="bong">Bong</option><option value="pipe">Pipe</option><option value="joint">Joint</option><option value="blunt">Blunt</option><option value="edible">Edible</option><option value="vape">Vape</option><option value="dab">Dab</option></select></div><div class="form-group"><label>Amount</label><input type="text" name="amount" placeholder="e.g., 0.5g, 1 bowl, 10mg" required></div><div class="form-group"><label>How do you feel?</label><textarea name="feeling" rows="3" required></textarea></div><div class="form-group"><label>Rate the high (1-10)</label><input type="number" name="rating" min="1" max="10" value="5" required></div><button type="submit" class="cta-button">Log Session (+50 TT)</button></form></div><div style="margin-top: 40px;"><h3 style="font-family: Orbitron; color: var(--neon-green); margin-bottom: 20px;">Recent Sessions</h3>${logsHTML}</div></div>`;
+        }
+
+        function renderYourStash() {
+            const user = state.currentUser;
+            const stash = getLocalData(`stash_${user.username}`, []);
+
+            let stashHTML = stash.map(item => `<div class="log-entry"><div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><strong style="color: var(--neon-green); font-size: 1.2rem;">${item.strainName}</strong><span style="color: var(--white); font-size: 1.1rem;">$${item.cost}</span></div><div style="color: var(--white)"><p><strong>Type:</strong> ${item.strainType} | <strong> Product:</strong> ${item.productType} | <strong> Amount:</strong> ${item.amount}</p><p style="color: var(--gray); font-size: 0.8rem; margin-top: 10px;">Added: ${new Date(item.date).toLocaleDateString()}</p></div></div>`).join('');
+
+            return `<div><div class="calendar-container"><h2 style="font-family: Orbitron; color: var(--neon-green); margin-bottom: 30px;">Your Stash</h2><form id="stashForm"><div class="form-group"><label>Strain Name</label><input type="text" name="strainName" required></div><div class="grid-2"><div class="form-group"><label>Amount</label><input type="text" name="amount" placeholder="e.g., 3.5g, 8th" required></div><div class="form-group"><label>Cost</label><input type="text" name="cost" placeholder="$" required></div></div><div class="grid-2"><div class="form-group"><label>Strain Type</label><select name="strainType" required><option value="">Select type</option><option value="indica">Indica</option><option value="sativa">Sativa</option><option value="hybrid">Hybrid</option></select></div><div class="form-group"><label>Product Type</label><select name="productType" required><option value="">Select product</option><option value="flower">Flower</option><option value="edibles">Edibles</option><option value="joints">Pre-rolls</option><option value="dabs">Dabs/Concentrate</option><option value="vape">Vape Cartridge</option></select></div></div><button type="submit" class="cta-button">Add to Stash (+75 TT)</button></form></div><div style="margin-top: 40px;"><h3 style="font-family: Orbitron; color: var(--neon-green); margin-bottom: 20px;">Current Inventory</h3>${stashHTML}</div></div>`;
+        }
+
+        function renderLeaderboards() {
+            const user = state.currentUser;
+            const optedIn = getLocalData(`leaderboard_optin_${user.username}`, false);
+
+            const mockData = [
+                { username: 'CloudChaser420', amount: '28.5g', rank: 1 },
+                { username: 'TerpHunter', amount: '24.2g', rank: 2 },
+                { username: 'GreenThumb', amount: '21.8g', rank: 3 },
+                { username: 'BudMaster', amount: '19.1g', rank: 4 },
+                { username: user.username, amount: '15.3g', rank: 7 }
+            ];
+
+            let leaderHTML = mockData.sort((a, b) => a.rank - b.rank).map(entry => `<div class="leaderboard-entry ${entry.rank === 1 ? 'rank-1' : entry.rank === 2 ? 'rank-2' : entry.rank === 3 ? 'rank-3' : ''}" style="${entry.username === user.username ? 'border: 2px solid var(--neon-green); background: var(--dark-green);' : ''}"><div><strong style="color: var(--neon-green)">#${entry.rank}</strong><span style="margin-left: 15px;">${entry.username}</span>${entry.username === user.username ? '<span style="margin-left: 10px; color: var(--neon-green); font-size: 0.8rem;">(YOU)</span>' : ''}</div><div style="color: var(--white); font-weight: bold;">${entry.amount}</div></div>`).join('');
+
+            return `<div><h2 style="font-family: Orbitron; color: var(--neon-green); margin-bottom: 30px; text-align: center;">Leaderboards</h2><div style="background: var(--box-green); border: 2px solid var(--neon-green); padding: 20px; margin-bottom: 20px;"><label style="display: flex; align-items: center; cursor: pointer;"><input type="checkbox" id="leaderboardOptIn" ${optedIn ? 'checked' : ''} style="margin-right: 10px; width: 20px; height: 20px;"><span>Opt in to global leaderboards (share your consumption data publicly)</span></label></div>${optedIn ? `<div class="leaderboard"><h3>Top Consumers - Daily</h3>${leaderHTML}</div>` : '<div style="text-align: center; padding: 60px; background: var(--box-green); border: 2px solid var(--dark-green);"><p style="font-size: 1.1rem; color: var(--gray);">Opt in to view and join global leaderboards</p></div>'}</div>`;
+        }
+
+        function attachEventListeners() {
+            const serviceCards = document.querySelectorAll('.service-card');
+            serviceCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    state.selectedService = card.dataset.service;
+                    state.currentPage = 'signup';
+                    render();
+                });
+            });
+
+            const loginLink = document.getElementById('loginLink');
+            if (loginLink) {
+                loginLink.addEventListener('click', () => {
+                    state.currentPage = 'login';
+                    render();
+                });
+            }
+
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const username = document.getElementById('loginUsername').value;
+                    const password = document.getElementById('loginPassword').value;
+                    
+                    const users = getLocalData('users', []);
+                    const user = users.find(u => u.username === username && u.password === password);
+                    
+                    if (user) {
+                        state.currentUser = user;
+                        saveLocalData('currentUser', user);
+                        state.currentPage = 'dashboard';
+                        render();
+                    } else {
+                        document.getElementById('loginError').textContent = 'Invalid username or password';
+                        document.getElementById('loginError').classList.remove('hidden');
+                    }
+                });
+            }
+
+            const signupForm = document.getElementById('signupForm');
+            if (signupForm) {
+                signupForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const formData = new FormData(signupForm);
+                    const data = {};
+                    formData.forEach((value, key) => data[key] = value);
+
+                    const users = getLocalData('users', []);
+
+                    const newUser = {
+                        ...data,
+                        service: state.selectedService,
+                        terpTokes: state.selectedService === 'terpene' ? 32193 : 21111,
+                        createdDate: new Date().toISOString(),
+                        dailyStreak: 0,
+                        lastCheckIn: null
+                    };
+
+                    users.push(newUser);
+                    saveLocalData('users', users);
+                    
+                    state.currentUser = newUser;
+                    saveLocalData('currentUser', newUser);
+                    state.currentPage = 'dashboard';
+                    render();
+                });
+            }
+
+            const backButtons = document.querySelectorAll('#backToLanding');
+            backButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.currentPage = 'landing';
+                    render();
+                });
+            });
+
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    state.dashboardView = item.dataset.view;
+                    render();
+                });
+            });
+
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    state.currentUser = null;
+                    saveLocalData('currentUser', null);
+                    state.currentPage = 'landing';
+                    render();
+                });
+            }
+
+            const checkInForm = document.getElementById('checkInForm');
+            if (checkInForm) {
+                checkInForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const formData = new FormData(checkInForm);
+                    const data = {};
+                    formData.forEach((value, key) => data[key] = value);
+
+                    const checkIns = getLocalData(`checkins_${state.currentUser.username}`, []);
+                    checkIns.push({ date: new Date().toISOString(), ...data });
+                    saveLocalData(`checkins_${state.currentUser.username}`, checkIns);
+
+                    const updatedUser = {
+                        ...state.currentUser,
+                        lastCheckIn: new Date().toISOString(),
+                        dailyStreak: state.currentUser.dailyStreak + 1,
+                        terpTokes: state.currentUser.terpTokes + (100 * (state.currentUser.dailyStreak + 1))
+                    };
+
+                    saveLocalData('currentUser', updatedUser);
+
+                    const users = getLocalData('users', []);
+                    const userIndex = users.findIndex(u => u.username === state.currentUser.username);
+                    if (userIndex !== -1) {
+                        users[userIndex] = updatedUser;
+                        saveLocalData('users', users);
+                    }
+
+                    state.currentUser = updatedUser;
+                    alert(`Check-in complete! +${100 * state.currentUser.dailyStreak} Terp Tokes`);
+                    render();
+                });
+            }
+
+            const smokersLogForm = document.getElementById('smokersLogForm');
+            if (smokersLogForm) {
+                smokersLogForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const formData = new FormData(smokersLogForm);
+                    const data = {};
+                    formData.forEach((value, key) => data[key] = value);
+
+                    const logs = getLocalData(`smokers_log_${state.currentUser.username}`, []);
+                    logs.unshift({ ...data, timestamp: new Date().toISOString(), id: Date.now() });
+                    saveLocalData(`smokers_log_${state.currentUser.username}`, logs);
+
+                    state.currentUser.terpTokes += 50;
+                    saveLocalData('currentUser', state.currentUser);
+
+                    const users = getLocalData('users', []);
+                    const userIndex = users.findIndex(u => u.username === state.currentUser.username);
+                    if (userIndex !== -1) {
+                        users[userIndex] = state.currentUser;
+                        saveLocalData('users', users);
+                    }
+
+                    alert('Session logged! +50 Terp Tokes');
+                    render();
+                });
+            }
+
+            const stashForm = document.getElementById('stashForm');
+            if (stashForm) {
+                stashForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const formData = new FormData(stashForm);
+                    const data = {};
+                    formData.forEach((value, key) => data[key] = value);
+
+                    const stash = getLocalData(`stash_${state.currentUser.username}`, []);
+                    stash.unshift({ ...data, date: new Date().toISOString(), id: Date.now() });
+                    saveLocalData(`stash_${state.currentUser.username}`, stash);
+
+                    state.currentUser.terpTokes += 75;
+                    saveLocalData('currentUser', state.currentUser);
+
+                    const users = getLocalData('users', []);
+                    const userIndex = users.findIndex(u => u.username === state.currentUser.username);
+                    if (userIndex !== -1) {
+                        users[userIndex] = state.currentUser;
+                        saveLocalData('users', users);
+                    }
+
+                    alert('Added to stash! +75 Terp Tokes');
+                    render();
+                });
+            }
+
+            const leaderboardOptIn = document.getElementById('leaderboardOptIn');
+            if (leaderboardOptIn) {
+                leaderboardOptIn.addEventListener('change', (e) => {
+                    saveLocalData(`leaderboard_optin_${state.currentUser.username}`, e.target.checked);
+                    render();
+                });
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
